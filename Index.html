@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup Runway Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F3EE;
+      --surface: #FFFFFF;
+      --surface-2: #F0EDE7;
+      --text-primary: #1A1916;
+      --text-secondary: #6B6860;
+      --text-muted: #9E9B95;
+      --border: rgba(26,25,22,0.10);
+      --border-strong: rgba(26,25,22,0.20);
+      --accent: #1A1916;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+      --red: #C93B3B;
+      --amber: #C47B1A;
+      --yellow: #9E8A1A;
+      --green: #2E7D52;
+      --teal: #1A6E6E;
+      --red-bg: #FDF0F0;
+      --amber-bg: #FDF5E8;
+      --yellow-bg: #FAFAED;
+      --green-bg: #EFF7F3;
+      --teal-bg: #EEF7F7;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1rem 5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 2.5rem;
+    }
+    .header-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .header p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 12px;
+    }
+
+    /* Currency toggle */
+    .currency-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .currency-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+    .cur-btn {
+      padding: 5px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cur-btn:hover { background: var(--surface-2); }
+    .cur-btn.active {
+      background: var(--accent);
+      color: #FFF;
+      border-color: var(--accent);
+    }
+
+    /* Inputs */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 0;
+    }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+      transition: border-color 0.15s;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26,25,22,0.07);
+    }
+    .input-prefix {
+      padding: 0 12px;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      height: 44px;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .input-wrap input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text-primary);
+      padding: 0 14px;
+      height: 44px;
+      width: 100%;
+    }
+    .input-wrap input::placeholder { color: var(--text-muted); }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    /* Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .metric {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .metric-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .metric-value {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .metric-value.small { font-size: 15px; padding-top: 4px; }
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.25rem;
+      border: 1px solid transparent;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Bar */
+    .bar-section { margin-bottom: 1.25rem; }
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1), background 0.4s ease;
+    }
+    .bar-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Interpretation */
+    .interpretation {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+    .interpretation strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .interpretation.empty { color: var(--text-muted); font-style: italic; }
+
+    /* Footer */
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .footer a { color: var(--text-muted); text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .inputs-grid { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+      .metrics-grid .metric:last-child { grid-column: 1 / -1; }
+      .header h1 { font-size: 22px; }
+      .card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="header">
+      <div class="header-tag">Startup tool / v1</div>
+      <h1>Runway Calculator</h1>
+      <p>Enter your burn rate and cash balance. Get your runway — and an honest read on what it means.</p>
+    </div>
+
+    <div class="card">
+
+      <!-- Currency toggle -->
+      <div class="currency-row">
+        <span class="currency-label">Currency</span>
+        <button class="cur-btn active" onclick="setCurrency('USD', this)">$ USD</button>
+        <button class="cur-btn" onclick="setCurrency('NGN', this)">₦ NGN</button>
+      </div>
+
+      <!-- Inputs -->
+      <div class="inputs-grid">
+        <div class="field">
+          <label for="burn">Monthly burn rate</label>
+          <div class="input-wrap">
+            <span class="input-prefix" id="prefix-burn">$</span>
+            <input type="number" id="burn" placeholder="e.g. 30000" min="0" oninput="calc()" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cash">Cash balance today</label>
+          <div class="input-wrap">
+            <span class="input-prefix" id="prefix-cash">$</span>
+            <input type="number" id="cash" placeholder="e.g. 180000" min="0" oninput="calc()" />
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Metrics -->
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-label">Runway</div>
+          <div class="metric-value" id="out-months">—</div>
+          <div class="metric-sub">months remaining</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Cash-out date</div>
+          <div class="metric-value small" id="out-date">—</div>
+          <div class="metric-sub">projected</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Monthly burn</div>
+          <div class="metric-value small" id="out-burn">—</div>
+          <div class="metric-sub">per month</div>
+        </div>
+      </div>
+
+      <!-- Status badge -->
+      <div class="status-badge" id="status-badge">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text"></span>
+      </div>
+
+      <!-- Bar -->
+      <div class="bar-section">
+        <div class="bar-labels">
+          <span>0 mo</span>
+          <span id="bar-max-label">24 mo</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+        <div class="bar-axis">
+          <span>Critical (&lt;3)</span>
+          <span>Warning (6)</span>
+          <span>Safe (18+)</span>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Interpretation -->
+      <p class="interpretation empty" id="interpretation">
+        Enter your numbers above to see your runway analysis.
+      </p>
+
+    </div>
+
+    <div class="footer">
+      Built by Lily &mdash; Sedah Advisory &mdash; <a href="https://www.linkedin.com/in/" target="_blank">LinkedIn</a>
+    </div>
+
+  </div>
+
+  <script>
+    let currency = 'USD';
+
+    function setCurrency(c, btn) {
+      currency = c;
+      document.querySelectorAll('.cur-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const sym = c === 'NGN' ? '₦' : '$';
+      document.getElementById('prefix-burn').textContent = sym;
+      document.getElementById('prefix-cash').textContent = sym;
+      calc();
+    }
+
+    function fmt(n) {
+      const sym = currency === 'NGN' ? '₦' : '$';
+      if (isNaN(n) || n === null) return '—';
+      if (n >= 1000000) return sym + (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return sym + Math.round(n / 1000) + 'K';
+      return sym + Math.round(n).toLocaleString();
+    }
+
+    function getCashOutDate(monthsFromNow) {
+      const d = new Date();
+      d.setMonth(d.getMonth() + Math.floor(monthsFromNow));
+      return d.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    function setStatus(msg, color, bg, borderColor) {
+      const badge = document.getElementById('status-badge');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      badge.style.display = 'flex';
+      badge.style.background = bg;
+      badge.style.borderColor = borderColor;
+      badge.style.color = color;
+      dot.style.background = color;
+      text.textContent = msg;
+    }
+
+    function reset() {
+      ['out-months', 'out-date', 'out-burn'].forEach(id => {
+        document.getElementById(id).textContent = '—';
+      });
+      document.getElementById('bar-fill').style.width = '0%';
+      document.getElementById('bar-fill').style.background = '#D3D1C7';
+      document.getElementById('status-badge').style.display = 'none';
+      const interp = document.getElementById('interpretation');
+      interp.className = 'interpretation empty';
+      interp.innerHTML = 'Enter your numbers above to see your runway analysis.';
+    }
+
+    function calc() {
+      const burn = parseFloat(document.getElementById('burn').value);
+      const cash = parseFloat(document.getElementById('cash').value);
+
+      if (!burn || !cash || burn <= 0 || cash <= 0) { reset(); return; }
+
+      const months = cash / burn;
+      const rounded = Math.floor(months * 10) / 10;
+
+      document.getElementById('out-months').textContent = rounded.toFixed(1);
+      document.getElementById('out-date').textContent = getCashOutDate(months);
+      document.getElementById('out-burn').textContent = fmt(burn);
+
+      const maxMonths = 24;
+      const pct = Math.min((months / maxMonths) * 100, 100);
+      const fill = document.getElementById('bar-fill');
+      fill.style.width = pct.toFixed(1) + '%';
+
+      let barColor, statusMsg, statusColor, statusBg, statusBorder, interpretation;
+
+      if (months < 3) {
+        barColor = '#C93B3B';
+        statusColor = '#C93B3B';
+        statusBg = '#FDF0F0';
+        statusBorder = '#F7C1C1';
+        statusMsg = 'Critical — under 3 months';
+        interpretation = `At <strong>${fmt(burn)}/month</strong> with <strong>${fmt(cash)}</strong> in the bank, you have <strong>${rounded.toFixed(1)} months</strong>. This is a survival situation. Stop all non-essential spend today. If you haven't started fundraising conversations, they needed to start last month. Every decision this week is a cash decision.`;
+      } else if (months < 6) {
+        barColor = '#C93B3B';
+        statusColor = '#C47B1A';
+        statusBg = '#FDF5E8';
+        statusBorder = '#FAC775';
+        statusMsg = 'Warning — under 6 months';
+        interpretation = `<strong>${rounded.toFixed(1)} months</strong> is not safe. Fundraising takes 3–6 months minimum, which means your window for a non-panicked raise is already narrow. Start investor conversations now, review burn line by line, and identify which costs can be deferred without breaking the business.`;
+      } else if (months < 12) {
+        barColor = '#C47B1A';
+        statusColor = '#9E8A1A';
+        statusBg = '#FAFAED';
+        statusBorder = '#EFE09A';
+        statusMsg = 'Moderate — 6–12 months';
+        interpretation = `<strong>${rounded.toFixed(1)} months</strong> gives you room to breathe, but not to relax. Begin fundraising preparation now — deck, data room, target investor list. You want to start conversations in 2–3 months, not 5. Use this window intentionally.`;
+      } else if (months < 18) {
+        barColor = '#2E7D52';
+        statusColor = '#2E7D52';
+        statusBg = '#EFF7F3';
+        statusBorder = '#A8D9BE';
+        statusMsg = 'Healthy — 12–18 months';
+        interpretation = `<strong>${rounded.toFixed(1)} months</strong> is a healthy position. You have time to grow deliberately. Use this window to hit the milestones that will make your next raise easier — revenue, retention, or whatever your investors care about most. Don't let the comfort make you slow.`;
+      } else {
+        barColor = '#1A6E6E';
+        statusColor = '#1A6E6E';
+        statusBg = '#EEF7F7';
+        statusBorder = '#9AD5D5';
+        statusMsg = 'Strong — 18+ months';
+        interpretation = `<strong>${rounded.toFixed(1)} months</strong> is a strong position. You're not fundraising under pressure. Focus on building. When you do raise, you raise from strength — which usually means better terms and more leverage in the conversation.`;
+      }
+
+      fill.style.background = barColor;
+      setStatus(statusMsg, statusColor, statusBg, statusBorder);
+
+      const interp = document.getElementById('interpretation');
+      interp.className = 'interpretation';
+      interp.innerHTML = interpretation;
+    }
+  </script>
+
+</body>
+</html>
